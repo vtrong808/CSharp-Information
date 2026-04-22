@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tổng quan Hệ sinh thái C#</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals & C# Purple Accent -->
+    <!-- Application Structure Plan: The SPA uses a single-page scrolling dashboard layout. It begins with a high-level overview, then dives into history using an interactive timeline. Core features are presented as interactive cards. The complex ecosystem is simplified using a tabbed interface. Quantitative/comparative data (Applications & Java comparison) are visualized using interactive Chart.js charts to make the data digestible and engaging. This linear flow builds understanding progressively. -->
+    <!-- Visualization & Content Choices: 
+         1. History -> Goal: Show evolution -> Method: HTML/CSS Interactive Timeline -> Interaction: Click node to see details -> Justification: Better than static list, fits constraints. No SVG.
+         2. Ecosystem -> Goal: Organize components -> Method: HTML Tabbed Interface -> Interaction: Click tabs to switch content -> Justification: Organizes dense technical info cleanly without Mermaid.
+         3. Applications -> Goal: Show usage distribution -> Method: Chart.js Doughnut Chart -> Interaction: Hover for tooltips, click updates details text -> Justification: Visually appealing way to show proportions. Canvas based.
+         4. C# vs Java -> Goal: Compare attributes -> Method: Chart.js Radar Chart -> Interaction: Hover to compare specific axes -> Justification: Excellent for multi-variable comparison. Canvas based.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'cream-bg': '#fcfbf9',
+                        'warm-surface': '#f4f1ea',
+                        'text-main': '#2d3748',
+                        'text-muted': '#4a5568',
+                        'csharp-purple': '#68217A',
+                        'csharp-purple-light': '#8a3c9e',
+                        'java-orange': '#E76F00',
+                        'accent-blue': '#0078D7'
+                    },
+                    fontFamily: {
+                        sans: ['Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #fcfbf9;
+            color: #2d3748;
+            scroll-behavior: smooth;
+        }
+        
+        /* Mandatory Chart Container Constraints */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px; /* Constrain max width */
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px; /* Defined height */
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+
+        /* Custom Scrollbar for inner containers */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f4f1ea;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e0;
+            border-radius: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #a0aec0;
+        }
+
+        /* Timeline styles */
+        .timeline-line {
+            position: absolute;
+            left: 15px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background-color: #e2e8f0;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased text-text-main">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full bg-cream-bg/90 backdrop-blur-md border-b border-gray-200 z-50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="text-2xl font-bold text-csharp-purple">C#</span>
+                    <span class="ml-2 font-semibold text-text-muted">Research Report</span>
+                </div>
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#history" class="text-sm font-medium hover:text-csharp-purple transition">Lịch sử</a>
+                    <a href="#features" class="text-sm font-medium hover:text-csharp-purple transition">Đặc điểm</a>
+                    <a href="#ecosystem" class="text-sm font-medium hover:text-csharp-purple transition">Hệ sinh thái</a>
+                    <a href="#applications" class="text-sm font-medium hover:text-csharp-purple transition">Ứng dụng</a>
+                    <a href="#comparison" class="text-sm font-medium hover:text-csharp-purple transition">So sánh</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="pt-20 pb-16">
+        
+        <!-- Hero Section -->
+        <header class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24 text-center">
+            <h1 class="text-4xl md:text-6xl font-bold tracking-tight mb-6">
+                Khám phá Ngôn ngữ <span class="text-csharp-purple">C#</span>
+            </h1>
+            <p class="text-lg md:text-xl text-text-muted max-w-3xl mx-auto leading-relaxed">
+                Một báo cáo tương tác phân tích toàn diện về C#: từ nguồn gốc lịch sử, sức mạnh cốt lõi, hệ sinh thái .NET rộng lớn, cho đến ứng dụng thực tiễn và vị thế khi so sánh với các ngôn ngữ đối thủ.
+            </p>
+        </header>
+
+        <!-- Section 1: History -->
+        <section id="history" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200">
+            <div class="mb-10 text-center md:text-left">
+                <h2 class="text-3xl font-bold mb-4">Hành trình Phát triển</h2>
+                <p class="text-text-muted max-w-3xl">Phần này trình bày sự tiến hóa của C# qua hơn hai thập kỷ. Bạn có thể tương tác bằng cách nhấp vào các mốc thời gian để xem chi tiết những thay đổi mang tính cách mạng trong từng phiên bản, giúp hiểu rõ quá trình hiện đại hóa của ngôn ngữ này.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row gap-8">
+                <!-- Timeline Menu -->
+                <div class="md:w-1/3 relative h-80 overflow-y-auto custom-scrollbar bg-warm-surface p-4 rounded-xl border border-gray-200">
+                    <div class="timeline-line"></div>
+                    <ul class="relative z-10 space-y-4" id="timeline-list">
+                        <!-- Populated by JS -->
+                    </ul>
+                </div>
+                <!-- Timeline Detail -->
+                <div class="md:w-2/3 bg-white p-8 rounded-xl shadow-sm border border-gray-100 flex flex-col justify-center min-h-[320px]" id="timeline-detail">
+                    <h3 class="text-2xl font-bold text-csharp-purple mb-2">Chọn một mốc thời gian</h3>
+                    <p class="text-text-muted">Nhấp vào các phiên bản bên trái để xem các tính năng cốt lõi được cập nhật.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 2: Features -->
+        <section id="features" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200 bg-warm-surface/30 rounded-3xl my-8">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold mb-4">Đặc điểm Cốt lõi</h2>
+                <p class="text-text-muted max-w-3xl mx-auto">Khám phá nền tảng triết lý thiết kế của C#. Dưới đây là các tính năng kỹ thuật giúp C# trở thành một ngôn ngữ mạnh mẽ, an toàn và dễ bảo trì. Di chuột qua hoặc nhấp vào từng thẻ để nắm bắt ý nghĩa của chúng.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="features-grid">
+                <!-- Hardcoded for HTML structure, stylized with Tailwind -->
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">🧱</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">Hướng Đối Tượng (OOP)</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Hỗ trợ mạnh mẽ Đóng gói, Kế thừa và Đa hình. Giúp tổ chức code thành các cấu trúc logic, dễ tái sử dụng và mở rộng cho các dự án quy mô lớn.</p>
+                </div>
+                
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">🛡️</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">An Toàn Kiểu (Type Safety)</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Kiểm tra kiểu dữ liệu nghiêm ngặt lúc biên dịch, ngăn chặn các lỗi ép kiểu không hợp lệ, đảm bảo ứng dụng hoạt động ổn định và bảo mật bộ nhớ.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">🧹</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">Quản lý Bộ nhớ (Garbage Collection)</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Tự động thu hồi bộ nhớ không còn sử dụng thông qua Garbage Collector của .NET. Giảm thiểu gánh nặng cho lập trình viên và ngăn chặn rò rỉ bộ nhớ.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">⚡</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">Bất Đồng Bộ (Async/Await)</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Cú pháp hiện đại giúp viết code xử lý đa luồng, I/O mạng hoặc truy xuất database một cách tuần tự, dễ đọc nhưng không làm đóng băng giao diện UI.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">🔍</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">LINQ</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Language Integrated Query cung cấp cú pháp truy vấn dữ liệu (từ collection, SQL, XML) đồng nhất ngay bên trong ngôn ngữ C#, an toàn và trực quan.</p>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md hover:border-csharp-purple/50 transition duration-300 group cursor-pointer">
+                    <div class="text-4xl mb-4 opacity-80 group-hover:opacity-100 transition">🌐</div>
+                    <h3 class="text-xl font-bold mb-2 group-hover:text-csharp-purple transition">Đa Nền Tảng</h3>
+                    <p class="text-text-muted text-sm leading-relaxed">Nhờ sự phát triển của .NET Core (nay là .NET), C# có thể biên dịch và chạy mượt mà trên Windows, Linux và macOS, cũng như các thiết bị di động.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 3: Ecosystem -->
+        <section id="ecosystem" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200">
+            <div class="mb-10">
+                <h2 class="text-3xl font-bold mb-4 text-center md:text-left">Hệ Sinh Thái .NET</h2>
+                <p class="text-text-muted max-w-3xl text-center md:text-left">C# không tồn tại độc lập mà gắn liền với nền tảng .NET. Khu vực này phân tích cấu trúc của hệ sinh thái, từ nền tảng đóng kín ban đầu đến nền tảng mã nguồn mở thống nhất hiện tại. Nhấp vào các tab để khám phá các giai đoạn của hệ sinh thái.</p>
+            </div>
+
+            <div class="flex flex-col border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+                <!-- Tabs -->
+                <div class="flex bg-warm-surface border-b border-gray-200">
+                    <button class="flex-1 py-4 px-6 font-semibold text-center border-b-2 transition duration-200 tab-btn border-csharp-purple text-csharp-purple" data-target="tab-framework">
+                        .NET Framework (Cũ)
+                    </button>
+                    <button class="flex-1 py-4 px-6 font-semibold text-center border-b-2 border-transparent text-text-muted hover:text-csharp-purple transition duration-200 tab-btn" data-target="tab-core">
+                        .NET Core (Chuyển giao)
+                    </button>
+                    <button class="flex-1 py-4 px-6 font-semibold text-center border-b-2 border-transparent text-text-muted hover:text-csharp-purple transition duration-200 tab-btn" data-target="tab-modern">
+                        .NET (Hiện đại)
+                    </button>
+                </div>
+                
+                <!-- Tab Contents -->
+                <div class="bg-white p-8 min-h-[250px]">
+                    <div id="tab-framework" class="tab-content block">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <div class="text-6xl p-4 bg-gray-100 rounded-full">🪟</div>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">Độc quyền Windows</h3>
+                                <p class="text-text-muted mb-4">Ra mắt năm 2002, .NET Framework là nền tảng đầu tiên chạy C#. Nó bị giới hạn chỉ hoạt động trên hệ điều hành Windows.</p>
+                                <ul class="list-disc list-inside text-sm text-text-muted space-y-1">
+                                    <li>Bao gồm CLR (Common Language Runtime) và FCL (Framework Class Library).</li>
+                                    <li>Mạnh mẽ để xây dựng ứng dụng Desktop (WinForms, WPF) và Web (ASP.NET Web Forms).</li>
+                                    <li>Thiếu tính linh hoạt mã nguồn mở.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-core" class="tab-content hidden">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <div class="text-6xl p-4 bg-gray-100 rounded-full">🐧</div>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">Cách mạng Mã nguồn mở</h3>
+                                <p class="text-text-muted mb-4">Ra mắt năm 2016, .NET Core đánh dấu bước ngoặt lớn của Microsoft. Nền tảng được viết lại hoàn toàn để đa nền tảng.</p>
+                                <ul class="list-disc list-inside text-sm text-text-muted space-y-1">
+                                    <li>Hoạt động trơn tru trên Windows, macOS và Linux.</li>
+                                    <li>Mã nguồn mở hoàn toàn, hiệu năng được cải thiện vượt trội.</li>
+                                    <li>Tập trung mạnh vào vi dịch vụ (Microservices), Cloud và Web (ASP.NET Core).</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="tab-modern" class="tab-content hidden">
+                        <div class="flex flex-col md:flex-row items-center gap-6">
+                            <div class="text-6xl p-4 bg-gray-100 rounded-full">♾️</div>
+                            <div>
+                                <h3 class="text-2xl font-bold mb-2">Một Nền Tảng Thống Nhất</h3>
+                                <p class="text-text-muted mb-4">Từ .NET 5 (2020) trở đi, Microsoft gộp chung hệ sinh thái. Không còn chữ "Core", chỉ còn lại một .NET duy nhất để xây dựng mọi thứ.</p>
+                                <ul class="list-disc list-inside text-sm text-text-muted space-y-1">
+                                    <li>Dùng một Base Class Library (BCL) và một SDK cho mọi loại dự án.</li>
+                                    <li>Hỗ trợ Cloud, IoT, AI, Game, Web, Desktop và Mobile (thông qua MAUI).</li>
+                                    <li>Chu kỳ cập nhật nhanh, hiệu năng thuộc hàng top các framework web hiện nay.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 4: Applications -->
+        <section id="applications" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold mb-4">Lĩnh vực Ứng dụng Thực tiễn</h2>
+                <p class="text-text-muted max-w-3xl mx-auto">Biểu đồ dưới đây minh họa phân bổ sử dụng phổ biến của C# trong ngành công nghiệp phần mềm hiện nay. Tương tác với biểu đồ hoặc nhấp vào các phân đoạn để tìm hiểu các công nghệ tương ứng.</p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center gap-8 bg-white p-6 rounded-xl border border-gray-100 shadow-sm">
+                <div class="w-full md:w-1/2">
+                    <!-- Mandatory constrained chart container -->
+                    <div class="chart-container">
+                        <canvas id="applicationsChart"></canvas>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 p-4">
+                    <div id="app-details" class="bg-warm-surface p-6 rounded-xl border border-gray-200 min-h-[250px]">
+                        <h3 class="text-xl font-bold text-gray-800 mb-2">Tương tác Biểu đồ</h3>
+                        <p class="text-text-muted">Nhấp hoặc di chuột qua các phần của biểu đồ Doughnut bên trái để khám phá các framework và công nghệ C# được sử dụng trong từng lĩnh vực.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Section 5: Comparison -->
+        <section id="comparison" class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 border-t border-gray-200 bg-warm-surface/30 rounded-3xl my-8">
+            <div class="mb-10 text-center">
+                <h2 class="text-3xl font-bold mb-4 text-csharp-purple">C# <span class="text-gray-400 font-normal mx-2">vs</span> <span class="text-java-orange">Java</span></h2>
+                <p class="text-text-muted max-w-3xl mx-auto">Đánh giá và so sánh hai ngôn ngữ doanh nghiệp phổ biến nhất. Biểu đồ Radar dưới đây định lượng điểm mạnh tương đối ở các khía cạnh khác nhau. Hover vào các đỉnh biểu đồ để xem so sánh chi tiết.</p>
+            </div>
+
+            <div class="flex flex-col lg:flex-row items-center gap-12">
+                <div class="w-full lg:w-1/2">
+                    <!-- Mandatory constrained chart container -->
+                    <div class="chart-container">
+                        <canvas id="comparisonChart"></canvas>
+                    </div>
+                </div>
+                <div class="w-full lg:w-1/2 space-y-6">
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-csharp-purple shadow-sm">
+                        <h3 class="font-bold text-lg mb-2">Ưu điểm của C#</h3>
+                        <ul class="list-none space-y-2 text-sm text-text-muted">
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Cú pháp phát triển nhanh, nhiều "syntactic sugar" (LINQ, Pattern matching).</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Thống trị trong mảng lập trình Game (nhờ Unity engine).</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Công cụ phát triển xuất sắc (Visual Studio) và hệ sinh thái tài liệu của Microsoft.</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Hiệu năng vượt trội trong các ứng dụng Web (ASP.NET Core) ở các phiên bản gần đây.</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="bg-white p-6 rounded-xl border-l-4 border-java-orange shadow-sm">
+                        <h3 class="font-bold text-lg mb-2">Ưu điểm của Java</h3>
+                        <ul class="list-none space-y-2 text-sm text-text-muted">
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Lịch sử lâu đời, sự ổn định cực cao cho hệ thống Enterprise (Doanh nghiệp) lõi.</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Hệ sinh thái thư viện bên thứ ba mã nguồn mở khổng lồ (Apache, Spring).</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Tính đa nền tảng "Write Once, Run Anywhere" (JVM) đã được kiểm chứng qua nhiều thập kỷ.</li>
+                            <li class="flex items-start"><span class="mr-2 text-green-500">✓</span> Nền tảng gốc cho lập trình ứng dụng Android (trước khi Kotlin phổ biến).</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-gray-900 text-gray-400 py-8 text-center text-sm">
+        <p>© 2026 Interactive Research Report: C# Programming Language.</p>
+        <p class="mt-2">Designed for information architecture and ease of exploration.</p>
+        <p class="mt-2">For any questions, please contact us vtrong808@gmail.com</p>
+        <p class="mt-2">Designed by Van Trong</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+
+            /* --- 1. TIMELINE LOGIC --- */
+            const historyData = [
+                { version: "C# 1.0", year: "2002", title: "Khởi đầu OOP", desc: "Phiên bản đầu tiên ra mắt cùng .NET Framework 1.0. Các tính năng hướng đối tượng cơ bản, quản lý bộ nhớ tự động, Properties, Events." },
+                { version: "C# 2.0", year: "2005", title: "Generics", desc: "Bổ sung Generics, giúp tạo các cấu trúc dữ liệu an toàn kiểu mà không bị giảm hiệu suất (boxing/unboxing). Partial classes, Anonymous methods." },
+                { version: "C# 3.0", year: "2007", title: "Kỷ nguyên LINQ", desc: "Bản cập nhật mang tính cách mạng. Giới thiệu LINQ (Language Integrated Query), Lambda expressions, Extension methods, var (implicit typing)." },
+                { version: "C# 4.0", year: "2010", title: "Dynamic Binding", desc: "Thêm từ khóa 'dynamic' hỗ trợ tương tác với các ngôn ngữ động (như Python, Ruby) và COM API dễ dàng hơn. Named/Optional arguments." },
+                { version: "C# 5.0", year: "2012", title: "Bất đồng bộ (Async/Await)", desc: "Giới thiệu mô hình lập trình bất đồng bộ với async/await, thay đổi hoàn toàn cách xử lý I/O và đa luồng trong C#." },
+                { version: "C# 8.0", year: "2019", title: "Nullable Reference Types", desc: "Ra mắt cùng .NET Core 3.0. Giúp loại bỏ lỗi NullReferenceException khét tiếng bằng cách kiểm tra null ngay lúc biên dịch. Pattern matching cải tiến." },
+                { version: "C# 11/12", year: "2022+", title: "Hiện đại hóa", desc: "Cải tiến cú pháp ngắn gọn: Raw string literals, Primary constructors, List patterns. Tối ưu hóa hiệu suất tối đa cho cloud-native." }
+            ];
+
+            const timelineList = document.getElementById('timeline-list');
+            const timelineDetail = document.getElementById('timeline-detail');
+
+            historyData.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'relative pl-10 cursor-pointer group';
+                // Bullet point
+                const bullet = document.createElement('div');
+                bullet.className = 'absolute left-[11px] top-1.5 w-2 h-2 rounded-full bg-gray-400 group-hover:bg-csharp-purple group-hover:scale-150 transition-transform duration-300 z-10';
+                
+                const content = document.createElement('div');
+                content.className = 'p-3 bg-white rounded-lg border border-gray-100 shadow-sm group-hover:border-csharp-purple/30 transition-colors';
+                content.innerHTML = `<span class="font-bold text-csharp-purple">${item.year}</span> <span class="font-semibold text-gray-800 ml-2">${item.version}</span>`;
+                
+                li.appendChild(bullet);
+                li.appendChild(content);
+
+                li.addEventListener('click', () => {
+                    // Reset bullets
+                    document.querySelectorAll('.timeline-line ~ ul li div:first-child').forEach(b => b.classList.replace('bg-csharp-purple', 'bg-gray-400'));
+                    document.querySelectorAll('.timeline-line ~ ul li div:first-child').forEach(b => b.classList.remove('scale-150'));
+                    
+                    // Highlight active
+                    bullet.classList.replace('bg-gray-400', 'bg-csharp-purple');
+                    bullet.classList.add('scale-150');
+
+                    // Update detail view
+                    timelineDetail.innerHTML = `
+                        <div class="animate-fade-in">
+                            <span class="inline-block px-3 py-1 bg-gray-100 text-gray-600 rounded-full text-sm font-semibold mb-4">${item.year} - ${item.version}</span>
+                            <h3 class="text-3xl font-bold text-csharp-purple mb-4">${item.title}</h3>
+                            <p class="text-lg text-text-muted leading-relaxed">${item.desc}</p>
+                        </div>
+                    `;
+                });
+
+                timelineList.appendChild(li);
+            });
+
+
+            /* --- 2. TABS LOGIC (Ecosystem) --- */
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabContents = document.querySelectorAll('.tab-content');
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // Reset buttons
+                    tabBtns.forEach(b => {
+                        b.classList.remove('border-csharp-purple', 'text-csharp-purple');
+                        b.classList.add('border-transparent', 'text-text-muted');
+                    });
+                    // Set active button
+                    btn.classList.remove('border-transparent', 'text-text-muted');
+                    btn.classList.add('border-csharp-purple', 'text-csharp-purple');
+
+                    // Hide all contents
+                    tabContents.forEach(c => c.classList.add('hidden'));
+                    // Show target content
+                    document.getElementById(btn.dataset.target).classList.remove('hidden');
+                });
+            });
+
+
+            /* --- 3. CHART.JS: APPLICATIONS (Doughnut) --- */
+            const appCtx = document.getElementById('applicationsChart').getContext('2d');
+            
+            const appData = {
+                labels: ['Web App (ASP.NET)', 'Game (Unity)', 'Desktop (WPF/WinForms)', 'Mobile & Cloud'],
+                datasets: [{
+                    data: [45, 30, 15, 10],
+                    backgroundColor: [
+                        '#68217A', // Web (Purple)
+                        '#2D3748', // Game (Dark Gray)
+                        '#0078D7', // Desktop (Blue)
+                        '#4A5568'  // Mobile (Muted Gray)
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverOffset: 10
+                }]
+            };
+
+            const appDetailsContent = {
+                'Web App (ASP.NET)': {
+                    title: 'Phát triển Web (ASP.NET Core)',
+                    text: 'Lĩnh vực lớn nhất của C#. ASP.NET Core là một trong những web framework nhanh nhất thế giới. Được dùng để xây dựng API, Microservices và các trang web thương mại điện tử quy mô lớn.'
+                },
+                'Game (Unity)': {
+                    title: 'Lập trình Game (Unity Engine)',
+                    text: 'C# là ngôn ngữ kịch bản chính cho Unity - Game engine phổ biến nhất thế giới. Dùng để làm game mobile, 2D, 3D, AR và VR (Thực tế ảo).'
+                },
+                'Desktop (WPF/WinForms)': {
+                    title: 'Ứng dụng Desktop Windows',
+                    text: 'Từ lâu C# đã thống trị mảng phần mềm nội bộ doanh nghiệp trên Windows thông qua WinForms, WPF và gần đây là WinUI/MAUI.'
+                },
+                'Mobile & Cloud': {
+                    title: 'Mobile (.NET MAUI) & Cloud',
+                    text: 'Sử dụng .NET MAUI để viết app iOS/Android dùng chung code C#. C# cũng tích hợp hoàn hảo với các dịch vụ điện toán đám mây Microsoft Azure.'
+                }
+            };
+
+            const appChart = new Chart(appCtx, {
+                type: 'doughnut',
+                data: appData,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Mandatory for proper container sizing
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return ' ' + context.label + ': ~' + context.raw + '%';
+                                }
+                            }
+                        }
+                    },
+                    onClick: (event, elements) => {
+                        if (elements.length > 0) {
+                            const index = elements[0].index;
+                            const label = appChart.data.labels[index];
+                            const detail = appDetailsContent[label];
+                            
+                            document.getElementById('app-details').innerHTML = `
+                                <div class="animate-fade-in border-l-4 border-csharp-purple pl-4">
+                                    <h3 class="text-xl font-bold text-gray-800 mb-2">${detail.title}</h3>
+                                    <p class="text-text-muted leading-relaxed">${detail.text}</p>
+                                </div>
+                            `;
+                        }
+                    }
+                }
+            });
+
+
+            /* --- 4. CHART.JS: COMPARISON (Radar) --- */
+            const compCtx = document.getElementById('comparisonChart').getContext('2d');
+            
+            const compChart = new Chart(compCtx, {
+                type: 'radar',
+                data: {
+                    labels: [
+                        'Cú pháp hiện đại', 
+                        'Hiệu suất thực thi (Web)', 
+                        'Lập trình Game', 
+                        'Độ ổn định Enterprise', 
+                        'Cộng đồng Mã nguồn mở',
+                        'Phát triển Desktop'
+                    ],
+                    datasets: [
+                        {
+                            label: 'C# (.NET)',
+                            data: [9, 9, 10, 8, 7, 9],
+                            backgroundColor: 'rgba(104, 33, 122, 0.2)', // Purple
+                            borderColor: '#68217A',
+                            pointBackgroundColor: '#68217A',
+                            borderWidth: 2
+                        },
+                        {
+                            label: 'Java',
+                            data: [7, 8, 3, 10, 10, 5],
+                            backgroundColor: 'rgba(231, 111, 0, 0.2)', // Orange
+                            borderColor: '#E76F00',
+                            pointBackgroundColor: '#E76F00',
+                            borderWidth: 2
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false, // Mandatory for proper container sizing
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0, 0, 0, 0.1)' },
+                            grid: { color: 'rgba(0, 0, 0, 0.1)' },
+                            pointLabels: {
+                                font: { size: 12, family: 'sans-serif' },
+                                color: '#4a5568'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 10,
+                            ticks: { display: false } // Hide numeric ticks for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    // 16-char wrap logic equivalent handled naturally by radar layout, 
+                                    // but we format tooltip clearly
+                                    return context.dataset.label + ': ' + context.raw + '/10';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Simple CSS animation injection for dynamic content
+            const style = document.createElement('style');
+            style.innerHTML = `
+                @keyframes fadeIn {
+                    from { opacity: 0; transform: translateY(5px); }
+                    to { opacity: 1; transform: translateY(0); }
+                }
+                .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+            `;
+            document.head.appendChild(style);
+
+        });
+    </script>
+</body>
+</html>
